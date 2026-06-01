@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishab Adhana — Motion & VFX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --card: #141414;
+    --accent: #e8ff00;
+    --accent2: #ff3c00;
+    --accent3: #00d4ff;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: #222;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: exclusion;
+  }
+  .cursor-trail {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s cubic-bezier(0.17,0.67,0.5,1.2), left 0.18s, top 0.18s;
+    opacity: 0.5;
+  }
+
+  /* Film grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 9000;
+    animation: grain 0.4s steps(1) infinite;
+  }
+  @keyframes grain {
+    0%,100% { transform: translate(0,0); }
+    10% { transform: translate(-1%,-1%); }
+    20% { transform: translate(1%,1%); }
+    30% { transform: translate(-1%,1%); }
+    40% { transform: translate(1%,-1%); }
+    50% { transform: translate(-2%,0); }
+    60% { transform: translate(0,2%); }
+    70% { transform: translate(2%,1%); }
+    80% { transform: translate(-1%,2%); }
+    90% { transform: translate(1%,-2%); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    background: rgba(8,8,8,0.7);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 16vw, 220px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    animation: driftText 18s ease-in-out infinite;
+  }
+  @keyframes driftText {
+    0%,100% { letter-spacing: 0.1em; }
+    50% { letter-spacing: 0.2em; }
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+    display: block;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 100px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    margin-bottom: 24px;
+  }
+  .hero-name span { color: var(--accent); }
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 420px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+  .hero-desc em { color: var(--text); font-style: normal; font-weight: 700; }
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.25s;
+    border: none;
+    cursor: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .btn-primary:hover {
+    background: #fff;
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 rgba(232,255,0,0.15);
+  }
+
+  .hero-visual {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-frame {
+    width: clamp(260px, 35vw, 440px);
+    aspect-ratio: 3/4;
+    position: relative;
+  }
+  .hero-frame-inner {
+    width: 100%;
+    height: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-initials {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 12vw, 160px);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--accent);
+    opacity: 0.4;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.03); }
+  }
+  .hero-frame-corner {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--accent);
+    border-style: solid;
+  }
+  .tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+  .tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+  .bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+  .br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+  .hero-frame-label {
+    position: absolute;
+    bottom: -28px;
+    right: 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .scanline {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--accent3), transparent);
+    opacity: 0.5;
+    animation: scan 3s linear infinite;
+  }
+  @keyframes scan {
+    from { top: 0; }
+    to { top: 100%; }
+  }
+  .hero-stats {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* TICKER */
+  .ticker {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    padding: 14px 0;
+    background: var(--surface);
+  }
+  .ticker-track {
+    display: flex;
+    gap: 0;
+    animation: tickerMove 25s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    padding: 0 48px;
+    flex-shrink: 0;
+  }
+  .ticker-item span { color: var(--accent); }
+  @keyframes tickerMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTION BASE */
+  section { padding: 100px 48px; }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    margin-bottom: 60px;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--text); font-weight: 600; }
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .tag {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .about-edu {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-edu::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+  }
+  .edu-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .edu-degree {
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .edu-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .edu-badge {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 6px 14px;
+    background: rgba(232,255,0,0.08);
+    border: 1px solid rgba(232,255,0,0.2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--surface); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .skill-card {
+    background: var(--card);
+    padding: 36px 28px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .skill-card:hover::after { width: 100%; }
+  .skill-card:hover { background: #1a1a1a; }
+  .skill-icon {
+    font-size: 1.8rem;
+    margin-bottom: 16px;
+  }
+  .skill-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .skill-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .skill-level {
+    margin-top: 20px;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+  }
+  .skill-level-fill {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: var(--accent);
+    transition: width 1s cubic-bezier(0.17,0.67,0.5,1.2);
+  }
+
+  /* WORK */
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .work-card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: all 0.3s;
+    position: relative;
+    group: true;
+  }
+  .work-card:hover {
+    border-color: var(--accent);
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 rgba(232,255,0,0.12);
+  }
+  .work-thumb {
+    aspect-ratio: 16/9;
+    background: var(--surface);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .work-thumb-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+  }
+  .work-thumb-icon {
+    font-size: 3rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0.3;
+    transition: all 0.3s;
+  }
+  .work-card:hover .work-thumb-icon {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+  .work-thumb-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(8,8,8,0.9));
+    z-index: 2;
+  }
+  .work-info {
+    padding: 24px;
+  }
+  .work-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .work-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .work-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .work-card.featured {
+    grid-column: span 2;
+  }
+  .work-card.featured .work-thumb {
+    aspect-ratio: 21/9;
+  }
+  .work-card.featured .work-thumb-icon {
+    font-size: 5rem;
+  }
+
+  /* LINKS / CONNECT */
+  .connect-section { background: var(--surface); }
+  .connect-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 700px;
+  }
+  .connect-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .connect-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.17,0.67,0.5,1.2);
+    z-index: 0;
+  }
+  .connect-card:hover::before { transform: translateX(0); }
+  .connect-card:hover { color: #000; border-color: var(--accent); }
+  .connect-icon {
+    font-size: 1.6rem;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .connect-info { position: relative; z-index: 1; }
+  .connect-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+  }
+  .connect-handle {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+  .connect-arrow {
+    margin-left: auto;
+    position: relative;
+    z-index: 1;
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+  }
+  .connect-card:hover .connect-arrow { transform: translate(4px, -4px); }
+
+  /* FOOTER */
+  footer {
+    padding: 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+  }
+  .scroll-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollDrop 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%,100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.5); opacity: 0.4; }
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 48px;
+  }
+
+  /* FADE IN ANIMATION */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* HIGHLIGHT */
+  .highlight { color: var(--accent); }
+  .highlight-red { color: var(--accent2); }
+  .highlight-blue { color: var(--accent3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; gap: 40px; }
+    .hero-visual { display: none; }
+    section { padding: 70px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .work-grid { grid-template-columns: 1fr; }
+    .work-card.featured { grid-column: auto; }
+    .connect-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .hero-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">R·A</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-text">MOTION</div>
+
+  <div class="hero-content fade-up visible">
+    <div class="hero-eyebrow">Animation & VFX Artist</div>
+    <h1 class="hero-name">
+      Rishab<br><span>Adhana</span>
+    </h1>
+    <p class="hero-desc">
+      Crafting <em>visual stories</em> through motion, animation, and visual effects. 
+      BDes student at <em>AAFT Noida</em> — turning ideas into cinematic experiences.
+    </p>
+    <div class="hero-cta">
+      <a href="#work" class="btn btn-primary">View Work ↗</a>
+      <a href="#connect" class="btn btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-visual fade-up visible" style="transition-delay: 0.2s">
+    <div class="hero-frame">
+      <div class="hero-frame-corner tl"></div>
+      <div class="hero-frame-corner tr"></div>
+      <div class="hero-frame-corner bl"></div>
+      <div class="hero-frame-corner br"></div>
+      <div class="hero-frame-inner">
+        <div class="scanline"></div>
+        <div class="hero-initials">RA</div>
+      </div>
+      <div class="hero-frame-label">AAFT NOIDA · 2024–28</div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Years</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Ideas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Motion Graphics <span>✦</span></span>
+    <span class="ticker-item">VFX Compositing <span>✦</span></span>
+    <span class="ticker-item">3D Animation <span>✦</span></span>
+    <span class="ticker-item">Graphic Design <span>✦</span></span>
+    <span class="ticker-item">Storyboarding <span>✦</span></span>
+    <span class="ticker-item">Art Direction <span>✦</span></span>
+    <span class="ticker-item">Adobe Creative Suite <span>✦</span></span>
+    <span class="ticker-item">Visual Storytelling <span>✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Motion Graphics <span>✦</span></span>
+    <span class="ticker-item">VFX Compositing <span>✦</span></span>
+    <span class="ticker-item">3D Animation <span>✦</span></span>
+    <span class="ticker-item">Graphic Design <span>✦</span></span>
+    <span class="ticker-item">Storyboarding <span>✦</span></span>
+    <span class="ticker-item">Art Direction <span>✦</span></span>
+    <span class="ticker-item">Adobe Creative Suite <span>✦</span></span>
+    <span class="ticker-item">Visual Storytelling <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">001 — About</div>
+  <h2 class="section-title">The Story<br>So Far</h2>
+  <div class="about-grid">
+    <div class="about-text fade-up">
+      <p>Hi, I'm <strong>Rishab Adhana</strong> — a graphic designer and animation student driven by a passion for visual creativity and compelling storytelling.</p>
+      <p>I work primarily with <strong>Adobe Photoshop</strong> and <strong>Adobe Illustrator</strong>, creating clean, modern, and impactful designs. As a learner constantly pushing boundaries, I explore new design trends, refine my skills, and experiment with creative ideas every day.</p>
+      <p>I believe great design lives at the intersection of <strong>clarity, creativity, and purpose</strong>. My goal is to build meaningful, visually engaging work that communicates something real.</p>
+      <div class="about-tags">
+        <span class="tag">Drawing</span>
+        <span class="tag">Storyboarding</span>
+        <span class="tag">Art Direction</span>
+        <span class="tag">Motion Tap</span>
+        <span class="tag">Faridabad, India</span>
+      </div>
+    </div>
+    <div class="about-edu fade-up" style="transition-delay: 0.15s">
+      <div class="edu-title">AAFT Noida</div>
+      <div class="edu-degree">BDes — Animation & Visual Effects</div>
+      <p class="edu-desc">Asian Academy of Film & Television, Noida — one of India's premier institutions for film, animation, and media arts. A program designed to shape the next generation of visual storytellers.</p>
+      <div class="edu-badge">Currently Enrolled</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="section-label">002 — Skills</div>
+  <h2 class="section-title">Tools &amp;<br>Techniques</h2>
+  <div class="skills-grid">
+    <div class="skill-card fade-up">
+      <div class="skill-icon">🎨</div>
+      <div class="skill-name">Adobe Photoshop</div>
+      <div class="skill-desc">Photo manipulation, digital painting, texture creation, and composite work for VFX pipelines.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:85%"></div></div>
+    </div>
+    <div class="skill-card fade-up" style="transition-delay: 0.1s">
+      <div class="skill-icon">✏️</div>
+      <div class="skill-name">Adobe Illustrator</div>
+      <div class="skill-desc">Vector design, logo creation, graphic layouts, and illustration work for motion and print.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:80%"></div></div>
+    </div>
+    <div class="skill-card fade-up" style="transition-delay: 0.2s">
+      <div class="skill-icon">🎬</div>
+      <div class="skill-name">Motion Graphics</div>
+      <div class="skill-desc">Creating dynamic animations and kinetic type for YouTube, social media, and broadcast.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:75%"></div></div>
+    </div>
+    <div class="skill-card fade-up" style="transition-delay: 0.05s">
+      <div class="skill-icon">📐</div>
+      <div class="skill-name">Storyboarding</div>
+      <div class="skill-desc">Visualizing sequences, narratives, and cinematic ideas into structured visual scripts.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:78%"></div></div>
+    </div>
+    <div class="skill-card fade-up" style="transition-delay: 0.15s">
+      <div class="skill-icon">🎭</div>
+      <div class="skill-name">Art Direction</div>
+      <div class="skill-desc">Defining visual language, mood boards, color palettes, and style guides for creative projects.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:70%"></div></div>
+    </div>
+    <div class="skill-card fade-up" style="transition-delay: 0.25s">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-name">Visual Effects</div>
+      <div class="skill-desc">Learning VFX compositing, keying, and visual storytelling techniques for film and video.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:65%"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-label">003 — Work</div>
+  <h2 class="section-title">Selected<br>Projects</h2>
+  <div class="work-grid">
+
+    <a href="https://www.youtube.com/@Motion_Tap/videos" target="_blank" rel="noopener" class="work-card featured fade-up">
+      <div class="work-thumb">
+        <div class="work-thumb-bg"></div>
+        <div class="work-thumb-icon">▶</div>
+        <div class="work-thumb-overlay"></div>
+      </div>
+      <div class="work-info">
+        <div class="work-cat">YouTube Channel · Motion Graphics</div>
+        <div class="work-title">Motion Tap</div>
+        <p class="work-desc">A YouTube channel dedicated to motion graphics, animation tutorials, and visual experiments. An ongoing creative lab exploring the possibilities of motion design.</p>
+      </div>
+    </a>
+
+    <a href="https://www.behance.net/gallery/241554091/social-meadia-post" target="_blank" rel="noopener" class="work-card fade-up" style="transition-delay:0.1s">
+      <div class="work-thumb">
+        <div class="work-thumb-bg" style="background:linear-gradient(135deg,#1a1200,#0f0f0f)"></div>
+        <div class="work-thumb-icon">📱</div>
+        <div class="work-thumb-overlay"></div>
+      </div>
+      <div class="work-info">
+        <div class="work-cat">Behance · Graphic Design</div>
+        <div class="work-title">Social Media Post</div>
+        <p class="work-desc">A bold social media graphic showcasing clean layout design, typography, and visual hierarchy — built for maximum impact on digital platforms.</p>
+      </div>
+    </a>
+
+    <a href="https://www.behance.net/gallery/241542109/A-tree-made-with-crayon-colors" target="_blank" rel="noopener" class="work-card fade-up" style="transition-delay:0.2s">
+      <div class="work-thumb">
+        <div class="work-thumb-bg" style="background:linear-gradient(135deg,#001a08,#0f0f0f)"></div>
+        <div class="work-thumb-icon">🌳</div>
+        <div class="work-thumb-overlay"></div>
+      </div>
+      <div class="work-info">
+        <div class="work-cat">Behance · Illustration</div>
+        <div class="work-title">Crayon Tree</div>
+        <p class="work-desc">A hand-crafted illustration exploring texture, organic form, and the tactile expressiveness of crayon media translated into digital art.</p>
+      </div>
+    </a>
+
+  </div>
+  <div style="margin-top: 32px; text-align:center;">
+    <a href="https://www.behance.net/rishabhadhana" target="_blank" rel="noopener" class="btn btn-ghost">View Full Behance Portfolio ↗</a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONNECT -->
+<section id="connect" class="connect-section">
+  <div class="section-label">004 — Connect</div>
+  <h2 class="section-title">Let's Make<br>Something</h2>
+  <div class="connect-grid fade-up">
+    <a href="https://www.youtube.com/@Motion_Tap/videos" target="_blank" rel="noopener" class="connect-card">
+      <div class="connect-icon">▶</div>
+      <div class="connect-info">
+        <div class="connect-name">YouTube</div>
+        <div class="connect-handle">@Motion_Tap</div>
+      </div>
+      <div class="connect-arrow">↗</div>
+    </a>
+    <a href="https://www.behance.net/rishabhadhana" target="_blank" rel="noopener" class="connect-card">
+      <div class="connect-icon">🎨</div>
+      <div class="connect-info">
+        <div class="connect-name">Behance</div>
+        <div class="connect-handle">rishabhadhana</div>
+      </div>
+      <div class="connect-arrow">↗</div>
+    </a>
+    <a href="mailto:rishab@example.com" class="connect-card" style="grid-column: span 2;">
+      <div class="connect-icon">✉</div>
+      <div class="connect-info">
+        <div class="connect-name">Open to Collaborations</div>
+        <div class="connect-handle">Animation · Motion · VFX · Design</div>
+      </div>
+      <div class="connect-arrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Rishab Adhana</div>
+  <div class="footer-copy">© 2025 · AAFT Noida · BDes Animation & VFX</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+    trail.style.left = mx - 18 + 'px';
+    trail.style.top = my - 18 + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2.5)';
+      trail.style.transform = 'scale(1.3)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      trail.style.transform = 'scale(1)';
+    });
+  });
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
